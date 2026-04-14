@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>职业竞争力诊断 - 实习僧</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f5f7fa;color:#2c3e50;min-height:100vh;overflow-x:hidden}
+.container{max-width:420px;margin:0 auto;min-height:100vh}
+
+/* Header */
+.header{background:linear-gradient(135deg,#4a90d9 0%,#357abd 50%,#2c5f9e 100%);padding:40px 24px 32px;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.08) 0%,transparent 60%);animation:float 8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-20px)}}
+.header h1{font-size:24px;color:#fff;font-weight:700;margin-bottom:10px;position:relative;z-index:1}
+.header p{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.6;position:relative;z-index:1}
+
+/* Progress */
+.progress-wrapper{background:#fff;padding:16px 24px 12px;border-bottom:1px solid #eef0f3;position:sticky;top:0;z-index:100}
+.progress-info{display:flex;justify-content:space-between;margin-bottom:8px}
+.progress-text{font-size:13px;color:#8a94a6}
+.progress-text span{color:#4a90d9;font-weight:600}
+.progress-bar{height:6px;background:#e8ecf1;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#4a90d9,#357abd);border-radius:3px;transition:width 0.4s ease;width:0%}
+
+/* Question Cards */
+.questions-area{padding:16px}
+.question-card{background:#fff;border-radius:16px;padding:28px 24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);display:none;animation:slideIn 0.35s ease}
+.question-card.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.question-number{display:inline-block;background:#eef3fb;color:#4a90d9;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;margin-bottom:14px}
+.question-title{font-size:17px;font-weight:600;line-height:1.5;margin-bottom:6px;color:#1a2332}
+.question-desc{font-size:13px;color:#8a94a6;margin-bottom:20px;line-height:1.5}
+
+/* Options */
+.options-list{display:flex;flex-direction:column;gap:10px}
+.option-item{display:flex;align-items:center;padding:14px 16px;border:2px solid #e8ecf1;border-radius:12px;cursor:pointer;transition:all 0.2s ease;-webkit-tap-highlight-color:transparent}
+.option-item:active{transform:scale(0.98)}
+.option-item.selected{border-color:#4a90d9;background:#f0f5fc}
+.option-radio{width:20px;height:20px;border:2px solid #c8ced8;border-radius:50%;margin-right:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease}
+.option-item.selected .option-radio{border-color:#4a90d9;background:#4a90d9}
+.option-item.selected .option-radio::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%}
+.option-item.multi .option-radio{border-radius:5px}
+.option-item.multi.selected .option-radio{border-radius:5px}
+.option-item.multi.selected .option-radio::after{width:10px;height:6px;background:transparent;border-left:2px solid #fff;border-bottom:2px solid #fff;border-radius:0;transform:rotate(-45deg);margin-bottom:2px}
+.option-text{font-size:15px;color:#2c3e50;line-height:1.4}
+.option-item.selected .option-text{color:#2c5f9e;font-weight:500}
+
+/* Option group label */
+.option-group-label{font-size:12px;color:#8a94a6;font-weight:600;margin-top:8px;margin-bottom:4px;padding-left:4px}
+
+/* Input fields */
+.input-group{margin-bottom:16px}
+.input-label{font-size:14px;color:#5a6577;margin-bottom:8px;font-weight:500}
+.text-input{width:100%;padding:14px 16px;border:2px solid #e8ecf1;border-radius:12px;font-size:15px;color:#2c3e50;outline:none;transition:border-color 0.2s;font-family:inherit}
+.text-input:focus{border-color:#4a90d9}
+.text-input::placeholder{color:#b8c0cc}
+
+/* Dropdown */
+.select-input{width:100%;padding:14px 16px;border:2px solid #e8ecf1;border-radius:12px;font-size:15px;color:#2c3e50;outline:none;background:#fff;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a94a6' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;cursor:pointer;font-family:inherit}
+.select-input:focus{border-color:#4a90d9}
+
+/* Autocomplete */
+.autocomplete-wrapper{position:relative}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #e8ecf1;border-radius:12px;max-height:200px;overflow-y:auto;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,0.1);display:none;margin-top:4px}
+.autocomplete-item{padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f2f5}
+.autocomplete-item:last-child{border-bottom:none}
+.autocomplete-item:active,.autocomplete-item:hover{background:#f0f5fc;color:#2c5f9e}
+
+/* Nav */
+.nav-buttons{display:flex;gap:12px;margin-top:24px}
+.btn{flex:1;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;font-family:inherit}
+.btn:active{transform:scale(0.97)}
+.btn-prev{background:#eef0f3;color:#5a6577;flex:0.6}
+.btn-next{background:linear-gradient(135deg,#4a90d9,#357abd);color:#fff;flex:1}
+.btn-next:disabled{background:#c8ced8;cursor:not-allowed}
+.btn-next:disabled:active{transform:none}
+.btn-submit{background:linear-gradient(135deg,#43b581,#3ca374);color:#fff;flex:1}
+
+/* Result */
+.result-page{display:none;animation:fadeIn 0.5s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-header{background:linear-gradient(135deg,#4a90d9 0%,#357abd 50%,#2c5f9e 100%);padding:36px 24px 40px;text-align:center;position:relative;overflow:hidden}
+.result-header::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.08) 0%,transparent 60%)}
+.result-badge{display:inline-block;background:rgba(255,255,255,0.2);backdrop-filter:blur(8px);padding:6px 16px;border-radius:20px;font-size:13px;color:#fff;margin-bottom:16px;position:relative;z-index:1}
+.result-level{font-size:28px;font-weight:700;color:#fff;margin-bottom:8px;position:relative;z-index:1}
+.result-subtitle{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.6;position:relative;z-index:1}
+.result-body{padding:16px}
+
+/* Dimension bars */
+.card{background:#fff;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.card-title{font-size:16px;font-weight:600;color:#1a2332;margin-bottom:20px}
+.dim-item{margin-bottom:18px}
+.dim-item:last-child{margin-bottom:0}
+.dim-label{display:flex;justify-content:space-between;margin-bottom:8px}
+.dim-name{font-size:14px;color:#5a6577}
+.dim-score{font-size:14px;font-weight:600;color:#4a90d9}
+.dim-bar{height:8px;background:#e8ecf1;border-radius:4px;overflow:hidden}
+.dim-fill{height:100%;border-radius:4px;transition:width 1s ease;width:0%}
+.dim-fill.low{background:linear-gradient(90deg,#e74c3c,#f39c12)}
+.dim-fill.mid{background:linear-gradient(90deg,#f39c12,#4a90d9)}
+.dim-fill.high{background:linear-gradient(90deg,#4a90d9,#43b581)}
+
+/* Analysis */
+.analysis-text{font-size:14px;color:#5a6577;line-height:1.8;margin-bottom:12px}
+.highlight-box{background:#fff8e6;border-left:3px solid #f5a623;padding:14px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.highlight-box p{font-size:14px;color:#8a6d3b;line-height:1.6}
+
+/* Job recommendations */
+.job-card{background:#f8fafe;border-radius:12px;padding:16px;margin-bottom:10px}
+.job-card:last-child{margin-bottom:0}
+.job-name{font-size:15px;font-weight:600;color:#1a2332;margin-bottom:4px}
+.job-reason{font-size:13px;color:#5a6577;line-height:1.5}
+.job-city{font-size:12px;color:#4a90d9;margin-top:6px}
+.job-disclaimer{font-size:12px;color:#b0b8c4;text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid #eef0f3;line-height:1.5}
+
+/* Rec items */
+.rec-item{display:flex;align-items:flex-start;padding:14px;background:#f8fafe;border-radius:12px;margin-bottom:10px}
+.rec-item:last-child{margin-bottom:0}
+.rec-priority{flex-shrink:0;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-right:12px;margin-top:1px}
+.rec-priority.p1{background:#e74c3c}.rec-priority.p2{background:#f5a623}.rec-priority.p3{background:#4a90d9}
+.rec-content h4{font-size:15px;font-weight:600;color:#1a2332;margin-bottom:4px}
+.rec-content p{font-size:13px;color:#8a94a6;line-height:1.5}
+
+/* CTA */
+.cta-card{background:linear-gradient(135deg,#4a90d9 0%,#357abd 100%);border-radius:16px;padding:28px 24px;text-align:center;margin-bottom:32px;position:relative;overflow:hidden}
+.cta-card::before{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 60%)}
+.cta-card h3{font-size:18px;color:#fff;font-weight:600;margin-bottom:10px;position:relative;z-index:1}
+.cta-card p{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.6;margin-bottom:20px;position:relative;z-index:1}
+.cta-btn{display:inline-block;background:#fff;color:#357abd;font-size:16px;font-weight:600;padding:14px 40px;border-radius:25px;border:none;cursor:pointer;position:relative;z-index:1;transition:all 0.2s;font-family:inherit}
+.cta-btn:active{transform:scale(0.97)}
+
+/* QR Code Modal */
+.qr-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;animation:fadeIn 0.3s ease}
+.qr-overlay.show{display:flex}
+.qr-modal{background:#fff;border-radius:20px;padding:32px 28px;text-align:center;max-width:320px;width:90%;position:relative;animation:slideIn 0.35s ease}
+.qr-modal h3{font-size:18px;font-weight:600;color:#1a2332;margin-bottom:8px}
+.qr-modal p{font-size:13px;color:#8a94a6;margin-bottom:20px;line-height:1.5}
+.qr-modal img{width:220px;height:220px;border-radius:12px;border:1px solid #eef0f3;margin-bottom:16px}
+.qr-modal .qr-tip{font-size:12px;color:#8a94a6}
+.qr-close{position:absolute;top:12px;right:16px;font-size:22px;color:#8a94a6;cursor:pointer;border:none;background:none;padding:4px 8px;line-height:1}
+
+/* Loading */
+.loading-page{display:none;min-height:70vh;flex-direction:column;align-items:center;justify-content:center;padding:40px;background:#fff}
+.loading-spinner{width:48px;height:48px;border:4px solid #e8ecf1;border-top-color:#4a90d9;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:24px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:16px;color:#5a6577;font-weight:500;margin-bottom:8px}
+.loading-sub{font-size:13px;color:#8a94a6}
+
+/* Intro */
+.intro-body{padding:24px 16px}
+.intro-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.04);margin-bottom:16px}
+.intro-card h3{font-size:16px;font-weight:600;color:#1a2332;margin-bottom:16px}
+.intro-feature{display:flex;align-items:flex-start;margin-bottom:14px}
+.intro-feature:last-child{margin-bottom:0}
+.intro-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-right:14px;flex-shrink:0}
+.intro-icon.blue{background:#eef3fb}.intro-icon.green{background:#eaf7f0}.intro-icon.orange{background:#fef5e7}
+.intro-feature h4{font-size:15px;font-weight:600;color:#1a2332;margin-bottom:3px}
+.intro-feature p{font-size:13px;color:#8a94a6;line-height:1.4}
+.intro-stats{display:flex;gap:12px;margin-bottom:16px}
+.stat-item{flex:1;background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.stat-num{font-size:24px;font-weight:700;color:#4a90d9;margin-bottom:4px}
+.stat-label{font-size:12px;color:#8a94a6}
+.btn-start{display:block;width:100%;padding:16px;background:linear-gradient(135deg,#4a90d9,#357abd);color:#fff;font-size:17px;font-weight:600;border:none;border-radius:14px;cursor:pointer;font-family:inherit}
+.btn-start:active{transform:scale(0.97)}
+.time-hint{text-align:center;font-size:12px;color:#8a94a6;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Intro Page -->
+<div id="introPage">
+  <div class="header">
+    <h1>职业竞争力快速诊断</h1>
+    <p>11道题，找到你的求职短板与突破方向</p>
+  </div>
+  <div class="intro-body">
+    <div class="intro-stats">
+      <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">精选题目</div></div>
+      <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">诊断维度</div></div>
+      <div class="stat-item"><div class="stat-num">2min</div><div class="stat-label">完成时间</div></div>
+    </div>
+    <div class="intro-card">
+      <h3>诊断完成后你将获得</h3>
+      <div class="intro-feature"><div class="intro-icon blue">&#x1F4CA;</div><div><h4>竞争力评估</h4><p>从5个维度量化你的求职竞争力</p></div></div>
+      <div class="intro-feature"><div class="intro-icon green">&#x1F3AF;</div><div><h4>岗位方向推荐</h4><p>基于专业+行业+城市三维匹配</p></div></div>
+      <div class="intro-feature"><div class="intro-icon orange">&#x1F4DD;</div><div><h4>优先行动建议</h4><p>告诉你当前最该做的1-3件事</p></div></div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">开始诊断</button>
+    <div class="time-hint">预计用时 2 分钟 · 实习僧出品</div>
+  </div>
+</div>
+
+<!-- Quiz -->
+<div id="quizPage" style="display:none">
+  <div class="progress-wrapper">
+    <div class="progress-info">
+      <span class="progress-text">第 <span id="currentQ">1</span> / <span id="totalQ">11</span> 题</span>
+      <span class="progress-text" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div class="questions-area" id="questionsArea"></div>
+</div>
+
+<!-- Loading -->
+<div class="loading-page" id="loadingPage">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">正在生成诊断报告</div>
+  <div class="loading-sub">综合分析你的背景、经历和目标...</div>
+</div>
+
+<!-- Result -->
+<div class="result-page" id="resultPage"></div>
+
+<!-- QR Code Modal -->
+<div class="qr-overlay" id="qrOverlay" onclick="closeQR(event)">
+  <div class="qr-modal">
+    <button class="qr-close" onclick="closeQR()">&times;</button>
+    <h3>扫码添加求职顾问</h3>
+    <p>长按识别二维码，获取专属求职规划</p>
+    <img src="qr-code.png" alt="求职顾问企微二维码">
+    <div class="qr-tip">长按图片 → 识别二维码 → 添加顾问</div>
+  </div>
+</div>
+</div>
+
+<script>
+// ==================== SCHOOL DATABASE ====================
+const schoolTiers = {
+  T1: ["北京大学","清华大学","复旦大学","上海交通大学","浙江大学","中国科学技术大学","南京大学","中国人民大学","哈尔滨工业大学"],
+  T2: ["北京航空航天大学","同济大学","南开大学","武汉大学","华中科技大学","西安交通大学","中山大学","厦门大学","东南大学","天津大学","北京师范大学","北京理工大学","大连理工大学","中南大学","华南理工大学","吉林大学","山东大学","四川大学","电子科技大学","重庆大学","湖南大学","华东师范大学","中国农业大学","中国海洋大学","西北工业大学","兰州大学","中央财经大学","对外经济贸易大学","上海财经大学","中国政法大学","北京外国语大学","上海外国语大学","西南财经大学","中南财经政法大学","华东政法大学"],
+  T3: ["上海大学","苏州大学","南京师范大学","暨南大学","深圳大学","北京工业大学","河海大学","南京航空航天大学","南京理工大学","华北电力大学","西南交通大学","北京交通大学","北京科技大学","北京邮电大学","首都经济贸易大学","广东外语外贸大学","东北财经大学","江西财经大学","天津财经大学","浙江工商大学","南京财经大学","南京审计大学","上海对外经贸大学","杭州电子科技大学","武汉理工大学","西安电子科技大学","合肥工业大学","福州大学","中国矿业大学","中国地质大学","中国石油大学","郑州大学","云南大学","广西大学","贵州大学","海南大学","宁夏大学","内蒙古大学","新疆大学","西藏大学","青海大学","石河子大学","延边大学"]
+};
+const overseasT1 = ["牛津","剑桥","哈佛","斯坦福","麻省理工","MIT","耶鲁","普林斯顿","哥伦比亚","芝加哥大学","宾夕法尼亚","伦敦大学学院","UCL","帝国理工","伦敦政经","LSE","新加坡国立","南洋理工","NTU","香港大学","HKU","香港中文","港中文","香港科技","港科大","东京大学","墨尔本大学","悉尼大学","新南威尔士","多伦多大学","英属哥伦比亚","UBC","麦吉尔","苏黎世联邦理工","ETH","洛桑联邦理工","清华大学","北京大学","爱丁堡大学","曼彻斯特大学","伦敦国王学院","KCL","纽约大学","NYU","加州大学","UCLA","伯克利","密歇根大学","杜克","西北大学","康奈尔","约翰霍普金斯","华盛顿大学","卡内基梅隆","CMU"];
+const overseasT2 = ["华威","布里斯托","格拉斯哥","伯明翰","利兹","谢菲尔德","南安普顿","诺丁汉","昆士兰","莫纳什","阿德莱德","奥克兰","首尔大学","延世","高丽","早稻田","庆应","京都大学","大阪大学","波士顿大学","伊利诺伊","威斯康星","俄亥俄州立","普渡","乔治城","南加州","USC","范德堡","圣路易斯华盛顿","埃默里","莱斯","弗吉尼亚","北卡","德州奥斯汀","佐治亚理工","马里兰","匹兹堡","布朗","达特茅斯","阿姆斯特丹","慕尼黑","海德堡","巴黎","索邦","港理工","香港理工","港城大","香港城市"];
+
+function getSchoolTier(name) {
+  if (!name || name.trim().length < 2) return 'T4';
+  const n = name.trim();
+  for (const s of overseasT1) { if (n.includes(s)) return 'T1'; }
+  for (const s of schoolTiers.T1) { if (n.includes(s)) return 'T1'; }
+  for (const s of overseasT2) { if (n.includes(s)) return 'T2'; }
+  for (const s of schoolTiers.T2) { if (n.includes(s)) return 'T2'; }
+  for (const s of schoolTiers.T3) { if (n.includes(s)) return 'T3'; }
+  if (n.includes("大学") || n.includes("University") || n.includes("university") || n.includes("College")) {
+    for (const s of overseasT2) { if (n.toLowerCase().includes(s.toLowerCase())) return 'T2'; }
+  }
+  return 'T4';
+}
+
+function getAllSchools() {
+  let all = [];
+  Object.values(schoolTiers).forEach(arr => all = all.concat(arr));
+  all = all.concat(overseasT1, overseasT2);
+  return [...new Set(all)];
+}
+
+// ==================== JOB MAPPING ====================
+const jobMapping = {
+  "finance_economy": {
+    "investment_bank": {jobs:[{n:"券商研究员",r:"金融科班出身，研究能力强，行业认知有优势"},{n:"投行分析师",r:"财务建模和估值是核心技能，专业直接对口"},{n:"券商投顾/理财经理",r:"投顾岗也是进入券商体系的不错起点"}],city:"上海券商总部和外资投行集中；北京中金/中信总部所在地"},
+    "fund_asset": {jobs:[{n:"行研分析师",r:"研究能力直接匹配，可深耕细分行业"},{n:"量化研究员",r:"如有编程基础，量化方向薪资天花板更高"},{n:"FOF投资助理",r:"适合想进买方但经验不够直接做投资的同学"}],city:"上海/北京公募基金总部集中；深圳部分头部私募聚集"},
+    "bank_insurance": {jobs:[{n:"银行管培生",r:"金融专业最传统的对口方向，稳定性强"},{n:"风控岗",r:"专业知识直接应用于信用和市场风险管理"},{n:"保险精算助理",r:"如有数学基础，精算方向长期发展好"}],city:"北京四大行总行；上海外资银行集中"},
+    "big4": {jobs:[{n:"审计岗",r:"金融背景做审计，对报表理解更深"},{n:"财务咨询岗",r:"结合金融知识做并购/估值咨询"},{n:"风险咨询岗",r:"金融风险管理知识直接对口"}],city:"北上广深均有大量岗位"},
+    "mbb_consulting": {jobs:[{n:"咨询分析师",r:"金融背景在金融/PE相关case中有天然优势"},{n:"行业研究岗",r:"擅长数据分析和行业洞察"}],city:"上海/北京MBB中国总部所在地"},
+    "boutique_consulting": {jobs:[{n:"精品咨询分析师",r:"项目深度更强，适合想深耕特定行业的同学"},{n:"战略咨询分析师",r:"财务分析和商业敏感度是核心竞争力"}],city:"上海/北京为主"},
+    "internet_big": {jobs:[{n:"战略分析岗",r:"金融建模能力在互联网战投部门很吃香"},{n:"产品经理(金融方向)",r:"支付/信贷/理财产品线需要金融背景"},{n:"商业分析师",r:"数据分析+商业sense的结合"}],city:"北京字节/美团；杭州阿里/蚂蚁；深圳腾讯"},
+    "gaming": {jobs:[{n:"游戏商业化分析师",r:"金融建模能力用于收入预测和定价策略"},{n:"投资分析岗",r:"游戏公司战投部门需要金融背景"}],city:"上海米哈游；杭州网易游戏；成都游戏聚集"},
+    "ai_tech": {jobs:[{n:"战略分析岗",r:"AI公司融资和战略规划需要金融背景"},{n:"商业分析师",r:"AI商业化落地需要数据和商业分析能力"}],city:"北京AI公司最集中"},
+    "fmcg_retail": {jobs:[{n:"市场部管培生",r:"快消MT项目对金融分析能力有加分"},{n:"商业分析岗",r:"零售企业的营收分析和预测"}],city:"上海外资快消总部集中"},
+    "real_estate": {jobs:[{n:"投资拓展岗",r:"地产投资测算直接用到金融知识"},{n:"融资岗",r:"房企融资部门对金融背景有刚需"}],city:"北上广深一线城市地产公司集中"},
+    "soe": {jobs:[{n:"金融类央企管培",r:"中信/招商局等金融板块对口"},{n:"银行/保险总部职能岗",r:"工银/人保等总部招金融专业"}],city:"北京大部分金融央企总部所在地"},
+    "civil_service": {jobs:[{n:"银保监/证监会系统",r:"金融监管方向，专业高度对口"},{n:"国税/地方财政系统",r:"财经类岗位竞争比例相对合理"}],city:"北京监管总部；各省会派出机构"},
+  },
+  "accounting_finance": {
+    "big4": {jobs:[{n:"审计岗",r:"专业最对口，四大是会计学生的黄金起点"},{n:"税务岗",r:"税法知识直接应用，客户面广"},{n:"交易服务咨询岗",r:"参与并购中的财务尽调，成长快"}],city:"北上广深均有办公室，上海所规模通常最大"},
+    "investment_bank": {jobs:[{n:"投行分析师",r:"财务功底扎实是投行的硬门槛之一"},{n:"IPO审计对接岗",r:"了解审计流程对投行承做非常有帮助"}],city:"上海/北京投行岗位最集中"},
+    "bank_insurance": {jobs:[{n:"银行管培生",r:"财务背景在银行内部晋升有优势"},{n:"内审岗",r:"对内控和合规的理解是核心竞争力"}],city:"北京四大行总行集中"},
+    "internet_big": {jobs:[{n:"财务分析岗(FP&A)",r:"大厂财务分析薪资高，会计背景直接对口"},{n:"内审/合规岗",r:"大厂近年加强内控，需求增长快"},{n:"商业分析师",r:"财务数据分析能力可迁移"}],city:"北京/杭州/深圳头部大厂总部"},
+    "soe": {jobs:[{n:"财务管理岗",r:"国央企财务部门是核心职能部门"},{n:"审计监察岗",r:"内部审计和纪检监察需求稳定"}],city:"北京央企总部集中"},
+    "_default": {jobs:[{n:"财务分析岗",r:"会计背景在各行业财务部门都有竞争力"},{n:"内审/合规岗",r:"企业内控需求持续增长"}],city:""}
+  },
+  "management_marketing": {
+    "internet_big": {jobs:[{n:"产品运营",r:"用户洞察能力直接迁移到运营岗"},{n:"市场营销岗",r:"品牌/增长营销方向，专业完全对口"},{n:"商务拓展(BD)",r:"沟通和谈判能力是强项"}],city:"北京/上海/杭州/深圳"},
+    "fmcg_retail": {jobs:[{n:"市场部管培生",r:"快消市场部是营销专业最经典的去处"},{n:"品牌经理",r:"从MT做起，3-5年可晋升品牌经理"},{n:"渠道管理/销售管培",r:"快消销售管培晋升快"}],city:"上海外资快消总部；广州本土快消品牌集中"},
+    "mbb_consulting": {jobs:[{n:"咨询分析师",r:"管理学知识体系与咨询方法论高度契合"}],city:"上海/北京"},
+    "big4": {jobs:[{n:"管理咨询岗",r:"四大咨询板块对管理背景有偏好"},{n:"风险咨询岗",r:"企业风险管理与管理学知识相关"}],city:"北上广深"},
+    "soe": {jobs:[{n:"综合管理岗",r:"行政/人力/党建等方向，管理类对口"},{n:"市场营销岗",r:"国企市场化改革中营销岗需求增加"}],city:"北京央企总部；各省会地方国企"},
+    "gaming": {jobs:[{n:"游戏运营",r:"用户运营和活动策划能力可直接迁移"},{n:"游戏市场/发行",r:"负责游戏推广和渠道管理"}],city:"上海/杭州/成都/广州"},
+    "_default": {jobs:[{n:"管培生",r:"管理类专业在各行业管培项目中有竞争力"},{n:"市场/品牌岗",r:"营销和品牌管理是管理类最通用的方向"}],city:""}
+  },
+  "cs_software": {
+    "internet_big": {jobs:[{n:"后端开发工程师",r:"最主流技术岗方向，需求量大薪资高"},{n:"前端开发工程师",r:"前端框架迭代快，技术新人友好"},{n:"算法工程师",r:"有竞赛或论文背景，天花板最高"}],city:"北京字节/百度/美团；杭州阿里；深圳腾讯"},
+    "gaming": {jobs:[{n:"游戏客户端开发",r:"Unity/UE引擎开发，技术挑战性强"},{n:"游戏服务端开发",r:"高并发和分布式架构经验加分大"},{n:"技术中台/引擎开发",r:"偏底层技术，适合深挖技术的同学"}],city:"杭州网易游戏；上海米哈游/莉莉丝；成都游戏产业聚集"},
+    "ai_tech": {jobs:[{n:"算法研究员",r:"深度学习/NLP/CV方向，需较强研究背景"},{n:"AI应用开发工程师",r:"大模型应用层开发需求爆发式增长"},{n:"数据平台工程师",r:"搭建AI数据基础设施，偏工程方向"}],city:"北京AI公司最集中；深圳华为等"},
+    "fund_asset": {jobs:[{n:"量化开发工程师",r:"金融+编程的交叉方向，薪资天花板极高"},{n:"金融科技开发",r:"券商/基金IT数字化转型需求大"}],city:"上海量化私募集中；北京/深圳也有大量金融科技岗"},
+    "soe": {jobs:[{n:"技术开发岗(央企数科)",r:"中电科/电信/国网等数字化部门"},{n:"信息安全岗",r:"国企对网络安全需求持续增长"}],city:"北京/成都/武汉科技类央企研发中心"},
+    "_default": {jobs:[{n:"软件开发工程师",r:"计算机专业在各行业都有技术岗需求"},{n:"数据开发工程师",r:"数据基础设施建设是各行业共同需求"}],city:""}
+  },
+  "data_statistics": {
+    "internet_big": {jobs:[{n:"数据分析师",r:"统计学最直接对口的岗位"},{n:"算法工程师(推荐/广告)",r:"推荐系统和广告算法需要扎实统计功底"},{n:"商业智能(BI)工程师",r:"搭建数据看板和分析体系"}],city:"北京/杭州/深圳大厂数据团队规模大"},
+    "fund_asset": {jobs:[{n:"量化研究员",r:"统计建模能力是量化策略研究的核心"},{n:"风控模型分析师",r:"信用评分和风险模型需要统计功底"}],city:"上海量化私募和公募基金集中"},
+    "mbb_consulting": {jobs:[{n:"数据咨询师",r:"咨询公司数字化团队需要数据背景"},{n:"咨询分析师",r:"数据分析能力在case分析中优势明显"}],city:"上海/北京"},
+    "ai_tech": {jobs:[{n:"机器学习工程师",r:"统计是ML的理论基础，科班优势明显"},{n:"数据科学家",r:"从数据中挖掘商业洞察"}],city:"北京AI公司最密集"},
+    "bank_insurance": {jobs:[{n:"风控建模岗",r:"银行风控部门需要大量统计建模人才"},{n:"精算师",r:"保险精算需要概率统计理论基础"}],city:"北京银行总行；上海保险公司集中"},
+    "_default": {jobs:[{n:"数据分析师",r:"数据分析能力在各行业都有强需求"},{n:"商业分析师",r:"数据驱动决策是各企业共同趋势"}],city:""}
+  },
+  "ee_comm_auto": {
+    "internet_big": {jobs:[{n:"嵌入式开发工程师",r:"IoT和智能硬件方向需求持续增长"},{n:"测试开发工程师",r:"硬件测试背景转软件测试开发，门槛适中"},{n:"后端开发工程师",r:"编程能力强可直接转后端开发"}],city:"深圳硬件生态最完善；北京/杭州软件岗为主"},
+    "ai_tech": {jobs:[{n:"芯片设计工程师",r:"国产替代大背景下需求旺盛"},{n:"自动驾驶算法工程师",r:"传感器融合和控制算法需要通信/自动化背景"},{n:"机器人软件工程师",r:"机器人赛道融资活跃"}],city:"上海/北京/深圳芯片和自动驾驶公司集中"},
+    "soe": {jobs:[{n:"通信技术岗",r:"华为/中兴/三大运营商对通信专业最对口"},{n:"电力系统自动化岗",r:"国家电网/南方电网自动化部门稳定"}],city:"深圳华为/中兴总部；北京运营商总部"},
+    "gaming": {jobs:[{n:"技术美术(TA)",r:"有图形学基础，TA方向稀缺薪资好"},{n:"游戏引擎开发",r:"底层渲染和性能优化需要硬件知识"}],city:"上海/杭州/成都游戏公司研发中心"},
+    "_default": {jobs:[{n:"嵌入式开发工程师",r:"电子/通信背景在硬件开发方向有天然优势"},{n:"测试工程师",r:"硬件测试和系统测试需求稳定"}],city:""}
+  },
+  "mech_material_chem": {
+    "soe": {jobs:[{n:"技术研发岗",r:"中车/中航/中船等制造业央企最对口"},{n:"工艺工程师",r:"生产工艺优化是制造业核心岗位"},{n:"质量管理岗",r:"质量体系管理对工科背景有刚需"}],city:"北京/上海/成都/沈阳制造业央企研发基地"},
+    "fmcg_retail": {jobs:[{n:"供应链管理岗",r:"工科背景理解生产流程，做供应链有优势"},{n:"工厂管培生",r:"外资制造企业管培生发展路径清晰"},{n:"研发工程师",r:"材料/化工对口方向，技术壁垒高"}],city:"苏州/无锡外资制造业集中；广深供应链企业多"},
+    "real_estate": {jobs:[{n:"供应链管理岗",r:"地产/制造交叉领域有独特优势"},{n:"工程管理岗",r:"工科背景在工程管理中有天然优势"}],city:"各一二线城市均有需求"},
+    "ai_tech": {jobs:[{n:"新能源技术岗",r:"宁德时代/比亚迪等新能源企业需求旺盛"},{n:"智能制造工程师",r:"工业4.0方向，传统工科+数字化转型"}],city:"深圳/合肥/常州新能源产业链集中"},
+    "mbb_consulting": {jobs:[{n:"咨询分析师(工业方向)",r:"工科背景在制造业/能源行业咨询项目中有独特优势"}],city:"上海/北京"},
+    "_default": {jobs:[{n:"技术研发岗",r:"工科专业在制造业和技术企业有广泛需求"},{n:"供应链/质量管理岗",r:"工科思维在运营管理中有优势"}],city:""}
+  },
+  "math_physics": {
+    "fund_asset": {jobs:[{n:"量化研究员",r:"数学/物理竞赛背景在量化圈最受青睐"},{n:"量化开发工程师",r:"数学功底+编程能力的复合型人才供不应求"}],city:"上海量化私募最集中；北京/深圳也有头部机构"},
+    "internet_big": {jobs:[{n:"算法工程师",r:"数学基础扎实在算法岗面试中优势明显"},{n:"数据科学家",r:"概率论和数理统计是数据科学的核心"},{n:"后端开发工程师",r:"有编程能力可直接走开发方向"}],city:"北京/杭州/深圳大厂研发中心"},
+    "ai_tech": {jobs:[{n:"AI研究员",r:"物理/数学PhD在AI研究方向非常有竞争力"},{n:"芯片设计工程师",r:"物理背景在半导体和光电领域对口"}],city:"北京AI实验室集中；上海/深圳芯片公司"},
+    "mbb_consulting": {jobs:[{n:"咨询分析师",r:"强逻辑和量化分析能力在咨询面试中有加分"}],city:"上海/北京"},
+    "_default": {jobs:[{n:"算法工程师",r:"数学/物理功底在技术岗位中有明显优势"},{n:"数据分析师",r:"定量分析能力是数据岗的核心要求"}],city:""}
+  },
+  "other_science": {
+    "soe": {jobs:[{n:"对口技术岗",r:"根据具体专业匹配对口央企技术部门"},{n:"管培生",r:"理工背景在央企管培项目中有竞争力"}],city:"视具体行业和企业而定"},
+    "internet_big": {jobs:[{n:"产品经理",r:"理工思维+用户视角，对专业限制低"},{n:"测试开发工程师",r:"有编程基础可快速上手，需求稳定"},{n:"技术运营岗",r:"介于技术和运营之间"}],city:"北京/杭州/深圳"},
+    "fmcg_retail": {jobs:[{n:"供应链/物流管理",r:"理工背景理解生产运营逻辑"},{n:"管培生",r:"外资快消/制造企业管培对专业限制宽"}],city:"上海/苏州/广深"},
+    "_default": {jobs:[{n:"产品经理",r:"理工思维在产品岗位中是加分项"},{n:"管培生",r:"理工背景在多数企业管培项目中有竞争力"}],city:""}
+  },
+  "other_arts": {
+    "internet_big": {jobs:[{n:"产品运营/内容运营",r:"文科生的表达和内容能力在运营岗优势明显"},{n:"市场营销岗",r:"品牌传播和内容营销需要文科素养"},{n:"用户研究员",r:"社科背景的研究方法论可迁移"}],city:"北京/上海/杭州/深圳"},
+    "fmcg_retail": {jobs:[{n:"市场部管培生",r:"品牌管理和消费者洞察需要文科视角"},{n:"公关/媒介岗",r:"媒体关系管理和公关传播对口文科"}],city:"上海外资快消总部"},
+    "soe": {jobs:[{n:"综合管理岗",r:"行政/人力/党建/宣传等方向"},{n:"公务员/选调生",r:"体制内对文科专业需求大"}],city:"北京央企总部；各省会地方国企和政府"},
+    "mbb_consulting": {jobs:[{n:"咨询分析师",r:"咨询对专业背景限制小，看重逻辑和沟通"}],city:"上海/北京"},
+    "big4": {jobs:[{n:"咨询岗(人力/风险)",r:"四大人力咨询和风险咨询对文科生开放"},{n:"审计岗",r:"审计对专业限制不严，文科生也可申请"}],city:"北上广深"},
+    "_default": {jobs:[{n:"运营岗",r:"内容/用户/活动运营对文科生友好"},{n:"市场/品牌岗",r:"品牌传播和内容营销是文科生优势方向"}],city:""}
+  }
+};
+
+const majorCategoryMap = {
+  "finance_economy": "金融/经济类",
+  "accounting_finance": "会计/财务类",
+  "management_marketing": "管理/市场营销类",
+  "cs_software": "计算机/软件工程类",
+  "data_statistics": "数据科学/统计类",
+  "ee_comm_auto": "电子/通信/自动化类",
+  "mech_material_chem": "机械/材料/化工类",
+  "math_physics": "数学/物理类",
+  "other_science": "其他理工类",
+  "other_arts": "其他文科/社科类"
+};
+
+const industryKeyMap = {
+  "投行/券商": "investment_bank",
+  "基金/资管": "fund_asset",
+  "银行/保险": "bank_insurance",
+  "四大会计师事务所": "big4",
+  "MBB及头部咨询": "mbb_consulting",
+  "精品咨询/战略咨询": "boutique_consulting",
+  "互联网大厂": "internet_big",
+  "游戏公司": "gaming",
+  "AI/新兴科技公司": "ai_tech",
+  "快消/零售": "fmcg_retail",
+  "地产/制造业": "real_estate",
+  "国央企": "soe",
+  "公务员/事业单位": "civil_service",
+  "其他行业": "_other",
+  "还没想好": "_undecided"
+};
+
+function getJobRecommendations(majorKey, selectedIndustries, selectedCities) {
+  const majorData = jobMapping[majorKey];
+  if (!majorData) return [];
+
+  const validIndustries = selectedIndustries.filter(i => i !== "其他行业" && i !== "还没想好");
+  let results = [];
+
+  if (validIndustries.length === 0) {
+    // Use default
+    if (majorData._default) {
+      results = majorData._default.jobs.map(j => ({...j, city: majorData._default.city}));
+    }
+    return results.slice(0, 3);
+  }
+
+  if (validIndustries.length === 1) {
+    const indKey = industryKeyMap[validIndustries[0]];
+    const indData = majorData[indKey] || majorData._default;
+    if (indData) {
+      results = indData.jobs.map(j => ({...j, city: indData.city}));
+    }
+  } else {
+    // Multiple industries: pick best from each
+    for (const ind of validIndustries) {
+      const indKey = industryKeyMap[ind];
+      const indData = majorData[indKey] || majorData._default;
+      if (indData && indData.jobs.length > 0) {
+        results.push({...indData.jobs[0], city: indData.city, industry: ind});
+      }
+    }
+  }
+
+  // Add city context
+  const cityNames = selectedCities.filter(c => c !== "还没想好");
+  if (cityNames.length > 0) {
+    const isFirstTier = cityNames.some(c => ["北京","上海","广州/深圳"].includes(c));
+    if (!isFirstTier) {
+      results.forEach(r => {
+        if (!r.cityNote) r.cityNote = "该方向在一线城市机会更多，也可关注远程实习拓宽选择";
+      });
+    }
+  }
+
+  return results.slice(0, 3);
+}
+
+// ==================== QUESTIONS ====================
+const TOTAL_Q = 11;
+const questions = [
+  { id:'education', title:'你目前的学历阶段是？', desc:'我们会根据你所处的阶段来判断时间窗口', type:'single',
+    options:[
+      {text:'大一 / 大二', scores:{urgency:1,preparedness:1,initiative:1}},
+      {text:'大三', scores:{urgency:3,preparedness:2,initiative:2}},
+      {text:'大四 / 研一', scores:{urgency:4,preparedness:2,initiative:2}},
+      {text:'研二及以上', scores:{urgency:5,preparedness:2,initiative:3}},
+      {text:'已毕业', scores:{urgency:5,preparedness:2,initiative:3}}
+    ]},
+  { id:'school_info', title:'你的院校和专业信息', desc:'请填写本科和硕士（如有）的院校与专业', type:'input_combo' },
+  { id:'target_industry', title:'你的目标行业方向是？', desc:'可多选，最多选3个', type:'multi', maxSelect:3,
+    groups:[
+      {label:'泛金融方向', opts:['投行/券商','基金/资管','银行/保险','四大会计师事务所']},
+      {label:'咨询方向', opts:['MBB及头部咨询','精品咨询/战略咨询']},
+      {label:'互联网/科技方向', opts:['互联网大厂','游戏公司','AI/新兴科技公司']},
+      {label:'实业方向', opts:['快消/零售','地产/制造业']},
+      {label:'体制内方向', opts:['国央企','公务员/事业单位']},
+      {label:'其他', opts:['其他行业','还没想好']}
+    ]},
+  { id:'target_city', title:'你的目标就业/实习城市是？', desc:'可多选，最多选3个', type:'multi_simple', maxSelect:3,
+    options:['北京','上海','广州/深圳','杭州/成都/南京等新一线','其他城市','海外','还没想好']},
+  { id:'experience', title:'你目前有几段名企相关实习经历？', desc:'名企指行业头部公司、世界500强、知名外企、头部创业公司等', type:'single',
+    options:[
+      {text:'0段，没有名企实习经历', scores:{preparedness:1}},
+      {text:'1段，但岗位相关度不高', scores:{preparedness:2}},
+      {text:'1段，且与目标方向高度相关', scores:{preparedness:3}},
+      {text:'2段及以上名企相关实习', scores:{preparedness:5}}
+    ]},
+  { id:'resume', title:'你目前的简历处于什么状态？', desc:'', type:'single',
+    options:[
+      {text:'还没开始写', scores:{initiative:1}},
+      {text:'写了初版，但没人帮忙看过', scores:{initiative:2}},
+      {text:'改过，但不确定是否达标', scores:{initiative:3}},
+      {text:'经过专业修改，比较满意', scores:{initiative:5}}
+    ]},
+  { id:'interview', title:'你的面试经验如何？', desc:'包括实习面试、校招面试、模拟面试等', type:'single',
+    options:[
+      {text:'从没面试过', scores:{preparedness:1,initiative:0}},
+      {text:'面过，但基本没通过', scores:{preparedness:1,initiative:1}},
+      {text:'面过，通过率一般', scores:{preparedness:2,initiative:2}},
+      {text:'面过多次，通过率较高', scores:{preparedness:3,initiative:3}}
+    ]},
+  { id:'timeline', title:'你计划什么时候开始正式求职？', desc:'指开始投递简历、参加面试的时间', type:'single',
+    options:[
+      {text:'已经在投递了', scores:{urgency:5,initiative:4}},
+      {text:'3个月内', scores:{urgency:4,initiative:3}},
+      {text:'3-6个月后', scores:{urgency:3,initiative:2}},
+      {text:'半年以上', scores:{urgency:2,initiative:1}},
+      {text:'不确定', scores:{urgency:1,initiative:0}}
+    ]},
+  { id:'info_source', title:'你目前获取求职信息的主要方式是？', desc:'可多选，最多选3个', type:'multi_simple', maxSelect:3,
+    options:['自己在网上搜索(小红书/知乎等)','学长学姐或校友了解','求职类公众号/社群','学校就业中心/导师推荐','没有特别关注过'],
+    exclusive:'没有特别关注过'},
+  { id:'challenges', title:'你觉得求职准备中最大的困难是什么？', desc:'可多选，不限数量', type:'multi_simple', maxSelect:99,
+    options:['不知道自己适合什么方向','缺少名企实习或高含金量项目经历','简历不知道怎么写怎么优化','面试紧张表达不好','不知道去哪里找机会和信息','时间紧不知道怎么高效规划']},
+  { id:'approach', title:'关于求职准备，以下哪个描述最符合你？', desc:'', type:'single',
+    options:[
+      {text:'想自己慢慢探索，暂时不需要帮助', payIntent:1},
+      {text:'希望有人指点方向，但主要靠自己', payIntent:2},
+      {text:'希望有系统的规划和专业指导', payIntent:4},
+      {text:'希望有人全程带着，从规划到拿offer', payIntent:5}
+    ]}
+];
+
+const majorCategories = [
+  {value:'finance_economy', label:'金融/经济类'},
+  {value:'accounting_finance', label:'会计/财务类'},
+  {value:'management_marketing', label:'管理/市场营销类'},
+  {value:'cs_software', label:'计算机/软件工程类'},
+  {value:'data_statistics', label:'数据科学/统计类'},
+  {value:'ee_comm_auto', label:'电子/通信/自动化类'},
+  {value:'mech_material_chem', label:'机械/材料/化工类'},
+  {value:'math_physics', label:'数学/物理类'},
+  {value:'other_science', label:'其他理工类'},
+  {value:'other_arts', label:'其他文科/社科类'}
+];
+
+// ==================== STATE ====================
+let currentQuestion = 0;
+let singleAnswers = {};
+let multiAnswers = {};
+let inputData = { ugSchool:'', ugMajor:'', pgSchool:'', pgMajor:'', majorCategory:'' };
+
+// ==================== RENDER ====================
+function startQuiz() {
+  document.getElementById('introPage').style.display = 'none';
+  document.getElementById('quizPage').style.display = 'block';
+  renderQuestion(0);
+}
+
+function renderQuestion(idx) {
+  currentQuestion = idx;
+  const q = questions[idx];
+  const area = document.getElementById('questionsArea');
+  let html = `<div class="question-card active">`;
+  html += `<div class="question-number">第 ${idx+1} 题${q.type.startsWith('multi') ? ' · 多选' : q.type==='input_combo' ? ' · 填写' : ''}</div>`;
+  html += `<div class="question-title">${q.title}</div>`;
+  if (q.desc) html += `<div class="question-desc">${q.desc}</div>`;
+
+  if (q.type === 'single') {
+    html += `<div class="options-list">`;
+    q.options.forEach((o, i) => {
+      const sel = singleAnswers[q.id] === i ? 'selected' : '';
+      html += `<div class="option-item ${sel}" onclick="selectSingle('${q.id}',${i})"><div class="option-radio"></div><div class="option-text">${o.text}</div></div>`;
+    });
+    html += `</div>`;
+  }
+  else if (q.type === 'multi') {
+    const selected = multiAnswers[q.id] || [];
+    html += `<div class="options-list">`;
+    q.groups.forEach(g => {
+      html += `<div class="option-group-label">${g.label}</div>`;
+      g.opts.forEach(optText => {
+        const sel = selected.includes(optText) ? 'selected' : '';
+        html += `<div class="option-item multi ${sel}" onclick="toggleMultiText('${q.id}','${optText.replace(/'/g,"\\'")}',${q.maxSelect})"><div class="option-radio"></div><div class="option-text">${optText}</div></div>`;
+      });
+    });
+    html += `</div>`;
+  }
+  else if (q.type === 'multi_simple') {
+    const selected = multiAnswers[q.id] || [];
+    html += `<div class="options-list">`;
+    q.options.forEach(optText => {
+      const sel = selected.includes(optText) ? 'selected' : '';
+      html += `<div class="option-item multi ${sel}" onclick="toggleMultiSimple('${q.id}','${optText.replace(/'/g,"\\'")}',${q.maxSelect},'${(q.exclusive||'').replace(/'/g,"\\'")}')"><div class="option-radio"></div><div class="option-text">${optText}</div></div>`;
+    });
+    html += `</div>`;
+  }
+  else if (q.type === 'input_combo') {
+    html += `<div style="font-size:15px;font-weight:600;color:#1a2332;margin-bottom:12px">本科背景</div>`;
+    html += `<div class="input-group"><div class="input-label">本科院校</div><div class="autocomplete-wrapper"><input class="text-input" id="ugSchoolInput" placeholder="输入院校名称，如: 北京大学" value="${inputData.ugSchool}" oninput="onSchoolInputField(this,'ug')"><div class="autocomplete-list" id="ugSchoolAutocomplete"></div></div></div>`;
+    html += `<div class="input-group"><div class="input-label">本科专业</div><input class="text-input" id="ugMajorInput" placeholder="输入你的专业，如: 金融学" value="${inputData.ugMajor}" oninput="inputData.ugMajor=this.value"></div>`;
+    html += `<div style="font-size:15px;font-weight:600;color:#1a2332;margin-bottom:12px;margin-top:20px;padding-top:16px;border-top:1px solid #eef0f3">硕士背景 <span style="font-size:12px;color:#8a94a6;font-weight:400">（选填，如有）</span></div>`;
+    html += `<div class="input-group"><div class="input-label">硕士院校</div><div class="autocomplete-wrapper"><input class="text-input" id="pgSchoolInput" placeholder="如有硕士学历请填写" value="${inputData.pgSchool}" oninput="onSchoolInputField(this,'pg')"><div class="autocomplete-list" id="pgSchoolAutocomplete"></div></div></div>`;
+    html += `<div class="input-group"><div class="input-label">硕士专业</div><input class="text-input" id="pgMajorInput" placeholder="如有硕士学历请填写" value="${inputData.pgMajor}" oninput="inputData.pgMajor=this.value"></div>`;
+    html += `<div style="font-size:15px;font-weight:600;color:#1a2332;margin-bottom:12px;margin-top:20px;padding-top:16px;border-top:1px solid #eef0f3">专业方向</div>`;
+    html += `<div class="input-group"><div class="input-label">专业大类（按最高学历选择）</div><select class="select-input" id="majorCategorySelect" onchange="inputData.majorCategory=this.value;updateNavBtn()"><option value="">请选择专业大类</option>`;
+    majorCategories.forEach(mc => {
+      const sel = inputData.majorCategory === mc.value ? 'selected' : '';
+      html += `<option value="${mc.value}" ${sel}>${mc.label}</option>`;
+    });
+    html += `</select></div>`;
+  }
+
+  // Nav
+  html += `<div class="nav-buttons">`;
+  if (idx > 0) html += `<button class="btn btn-prev" onclick="prevQ()">上一题</button>`;
+  if (idx === TOTAL_Q - 1) {
+    html += `<button class="btn btn-submit" id="navBtn" ${canNext(idx)?'':'disabled'} onclick="submitQuiz()">查看诊断结果</button>`;
+  } else {
+    html += `<button class="btn btn-next" id="navBtn" ${canNext(idx)?'':'disabled'} onclick="nextQ()">下一题</button>`;
+  }
+  html += `</div></div>`;
+  area.innerHTML = html;
+
+  document.getElementById('currentQ').textContent = idx + 1;
+  const pct = Math.round((idx / TOTAL_Q) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // Close autocomplete on outside click
+  document.addEventListener('click', function closeAC(e) {
+    ['ug','pg'].forEach(prefix => {
+      const ac = document.getElementById(prefix + 'SchoolAutocomplete');
+      if (ac && !ac.contains(e.target) && e.target.id !== prefix + 'SchoolInput') {
+        ac.style.display = 'none';
+      }
+    });
+  });
+}
+
+function canNext(idx) {
+  const q = questions[idx];
+  if (q.type === 'single') return singleAnswers[q.id] !== undefined;
+  if (q.type === 'multi' || q.type === 'multi_simple') return (multiAnswers[q.id] || []).length > 0;
+  if (q.type === 'input_combo') return inputData.ugSchool.trim().length >= 2 && inputData.majorCategory !== '';
+  return false;
+}
+
+function updateNavBtn() {
+  const btn = document.getElementById('navBtn');
+  if (btn) btn.disabled = !canNext(currentQuestion);
+}
+
+function selectSingle(qId, idx) {
+  singleAnswers[qId] = idx;
+  renderQuestion(currentQuestion);
+}
+
+function toggleMultiText(qId, text, max) {
+  if (!multiAnswers[qId]) multiAnswers[qId] = [];
+  const arr = multiAnswers[qId];
+  const i = arr.indexOf(text);
+  if (i > -1) arr.splice(i, 1);
+  else { if (arr.length >= max) return; arr.push(text); }
+  renderQuestion(currentQuestion);
+}
+
+function toggleMultiSimple(qId, text, max, exclusive) {
+  if (!multiAnswers[qId]) multiAnswers[qId] = [];
+  const arr = multiAnswers[qId];
+  if (exclusive && text === exclusive) {
+    multiAnswers[qId] = arr.includes(text) ? [] : [text];
+  } else {
+    const exIdx = arr.indexOf(exclusive);
+    if (exIdx > -1) arr.splice(exIdx, 1);
+    const i = arr.indexOf(text);
+    if (i > -1) arr.splice(i, 1);
+    else { if (arr.length >= max) return; arr.push(text); }
+  }
+  renderQuestion(currentQuestion);
+}
+
+function onSchoolInputField(el, prefix) {
+  const key = prefix === 'ug' ? 'ugSchool' : 'pgSchool';
+  inputData[key] = el.value;
+  const ac = document.getElementById(prefix + 'SchoolAutocomplete');
+  const val = el.value.trim();
+  if (val.length < 1) { ac.style.display = 'none'; updateNavBtn(); return; }
+  const allSchools = getAllSchools();
+  const matches = allSchools.filter(s => s.includes(val)).slice(0, 8);
+  if (matches.length === 0) { ac.style.display = 'none'; updateNavBtn(); return; }
+  ac.innerHTML = matches.map(s => `<div class="autocomplete-item" onclick="pickSchoolField('${s.replace(/'/g,"\\'")}','${prefix}')">${s}</div>`).join('');
+  ac.style.display = 'block';
+  updateNavBtn();
+}
+
+function pickSchoolField(name, prefix) {
+  const key = prefix === 'ug' ? 'ugSchool' : 'pgSchool';
+  inputData[key] = name;
+  document.getElementById(prefix + 'SchoolInput').value = name;
+  document.getElementById(prefix + 'SchoolAutocomplete').style.display = 'none';
+  updateNavBtn();
+}
+
+function nextQ() { if (currentQuestion < TOTAL_Q - 1) renderQuestion(currentQuestion + 1); }
+function prevQ() { if (currentQuestion > 0) renderQuestion(currentQuestion - 1); }
+
+// ==================== VIKA CONFIG ====================
+// 使用前请替换为你自己的维格表配置
+const VIKA_CONFIG = {
+  TOKEN: 'usk7cDChgSbSjFWjyJM3OAZ',       // 维格表 API Token
+  DATASHEET_ID: 'dstqg8hbqWzPc9Cee3',     // 数据表 ID（已填入）
+  BASE_URL: 'https://api.vika.cn/fusion/v1'
+};
+
+function submitQuiz() {
+  document.getElementById('quizPage').style.display = 'none';
+  document.getElementById('loadingPage').style.display = 'flex';
+  const result = calculateResult();
+  submitToVika(result);
+  setTimeout(() => showResult(result), 2200);
+}
+
+function submitToVika(r) {
+  if (VIKA_CONFIG.TOKEN.includes('YOUR_')) return; // 未配置则跳过
+  const eduOptions = ['大一/大二','大三','大四/研一','研二及以上','已毕业'];
+  const expOptions = ['0段，没有名企实习经历','1段，但岗位相关度不高','1段，且与目标方向高度相关','2段及以上名企相关实习'];
+  const timeOptions = ['已经在投递了','3个月内','3-6个月后','半年以上','不确定'];
+  const approachOptions = ['自己探索','希望指点方向','希望系统指导','希望全程带着'];
+  const record = {
+    fields: {
+      '提交时间': new Date().toLocaleString('zh-CN'),
+      '学历阶段': eduOptions[singleAnswers['education']] || '',
+      '本科院校': r.ugSchool || '',
+      '本科专业': r.ugMajor || '',
+      '硕士院校': r.pgSchool || '',
+      '硕士专业': r.pgMajor || '',
+      '院校层次': r.tier || '',
+      '专业大类': majorCategoryMap[r.majorCategory] || '',
+      '目标行业': (r.industries || []).join(', '),
+      '目标城市': (r.cities || []).join(', '),
+      '名企实习经历': expOptions[singleAnswers['experience']] || '',
+      '求职时间': timeOptions[singleAnswers['timeline']] || '',
+      '信息渠道': (multiAnswers['info_source'] || []).join(', '),
+      '核心困难': (multiAnswers['challenges'] || []).join(', '),
+      '付费意愿': approachOptions[singleAnswers['approach']] || '',
+      '综合评分': r.overall,
+      '诊断段位': r.level,
+      '背景竞争力': r.scores.competitiveness,
+      '经历丰富度': r.scores.preparedness,
+      '目标清晰度': r.scores.clarity,
+      '准备主动性': r.scores.initiative,
+      '时间紧迫度': r.scores.urgency
+    }
+  };
+  fetch(`${VIKA_CONFIG.BASE_URL}/datasheets/${VIKA_CONFIG.DATASHEET_ID}/records`, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + VIKA_CONFIG.TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ records: [record], fieldKey: 'name' })
+  }).catch(() => {});
+}
+
+// ==================== CALCULATE ====================
+function calculateResult() {
+  let scores = { urgency:0, competitiveness:0, preparedness:0, clarity:0, initiative:0 };
+  let payIntent = 3;
+  let challengeTags = [];
+
+  // School tier -> competitiveness (use best tier between undergrad and grad)
+  const ugTier = getSchoolTier(inputData.ugSchool);
+  const pgTier = inputData.pgSchool.trim().length >= 2 ? getSchoolTier(inputData.pgSchool) : 'T4';
+  const tierRank = { T1:1, T2:2, T3:3, T4:4 };
+  const tier = tierRank[ugTier] <= tierRank[pgTier] ? ugTier : pgTier;
+  const tierScores = { T1:5, T2:4, T3:3, T4:2 };
+  scores.competitiveness = tierScores[tier] || 2;
+
+  // Single answer questions
+  ['education','experience','resume','interview','timeline'].forEach(qId => {
+    const q = questions.find(x => x.id === qId);
+    const idx = singleAnswers[qId];
+    if (idx !== undefined && q.options[idx].scores) {
+      Object.entries(q.options[idx].scores).forEach(([k,v]) => scores[k] += v);
+    }
+  });
+
+  // Approach -> pay intent
+  const approachIdx = singleAnswers['approach'];
+  if (approachIdx !== undefined) {
+    payIntent = questions.find(x => x.id === 'approach').options[approachIdx].payIntent || 3;
+  }
+
+  // Target industry -> clarity
+  const industries = multiAnswers['target_industry'] || [];
+  const validInd = industries.filter(i => i !== '还没想好' && i !== '其他行业');
+  if (industries.includes('还没想好')) scores.clarity += 1;
+  else if (validInd.length === 1) scores.clarity += 5;
+  else if (validInd.length === 2) scores.clarity += 3;
+  else if (validInd.length >= 3) scores.clarity += 2;
+  else scores.clarity += 1;
+
+  // Info source -> initiative
+  const infoSources = multiAnswers['info_source'] || [];
+  if (infoSources.includes('没有特别关注过')) {
+    scores.initiative += 1;
+  } else {
+    scores.initiative += Math.min(infoSources.length * 2, 5);
+    if (infoSources.includes('学长学姐或校友了解')) scores.initiative += 1;
+    if (infoSources.includes('求职类公众号/社群')) scores.initiative += 1;
+  }
+
+  // Challenges
+  const challengeMap = {'不知道自己适合什么方向':'clarity','缺少名企实习或高含金量项目经历':'experience','简历不知道怎么写怎么优化':'resume','面试紧张表达不好':'interview','不知道去哪里找机会和信息':'info','时间紧不知道怎么高效规划':'planning'};
+  (multiAnswers['challenges'] || []).forEach(c => { if (challengeMap[c]) challengeTags.push(challengeMap[c]); });
+
+  // Normalize
+  const maxS = { urgency:15, competitiveness:5, preparedness:9, clarity:5, initiative:20 };
+  let norm = {};
+  Object.keys(scores).forEach(k => { norm[k] = Math.min(100, Math.round((scores[k] / maxS[k]) * 100)); });
+
+  const overall = Math.round(norm.urgency*0.15 + norm.competitiveness*0.2 + norm.preparedness*0.25 + norm.clarity*0.15 + norm.initiative*0.25);
+
+  let level, levelDesc;
+  if (overall >= 70) { level='冲刺优化期'; levelDesc='你的求职基础已经比较扎实，目前需要针对性补强短板，提高通过率。'; }
+  else if (overall >= 40) { level='能力构建期'; levelDesc='你已经有了一定的方向和积累，但核心竞争力还需要系统性补强。'; }
+  else { level='起步探索期'; levelDesc='你正处于求职准备的早期阶段，越早开始系统规划，后续越主动。'; }
+
+  // Job recommendations
+  const cities = multiAnswers['target_city'] || [];
+  const jobRecs = getJobRecommendations(inputData.majorCategory, industries, cities);
+
+  return { scores:norm, overall, level, levelDesc, payIntent, challengeTags, jobRecs, tier, majorCategory:inputData.majorCategory, ugSchool:inputData.ugSchool, ugMajor:inputData.ugMajor, pgSchool:inputData.pgSchool, pgMajor:inputData.pgMajor, industries, cities };
+}
+
+// ==================== SHOW RESULT ====================
+function showResult(r) {
+  document.getElementById('loadingPage').style.display = 'none';
+  const page = document.getElementById('resultPage');
+  page.style.display = 'block';
+
+  const dimNames = {competitiveness:'背景竞争力',preparedness:'经历丰富度',clarity:'目标清晰度',initiative:'准备主动性',urgency:'时间紧迫度'};
+  const dimOrder = ['competitiveness','preparedness','clarity','initiative','urgency'];
+
+  let dimsHtml = dimOrder.map(k => {
+    const v = r.scores[k]; const cls = v>=70?'high':v>=40?'mid':'low';
+    return `<div class="dim-item"><div class="dim-label"><span class="dim-name">${dimNames[k]}</span><span class="dim-score">${v}分</span></div><div class="dim-bar"><div class="dim-fill ${cls}" id="dim-${k}"></div></div></div>`;
+  }).join('');
+
+  // Job recs HTML
+  let jobHtml = '';
+  if (r.jobRecs.length > 0) {
+    jobHtml = `<div class="card"><div class="card-title">适合你的岗位方向参考</div>`;
+    r.jobRecs.forEach(j => {
+      jobHtml += `<div class="job-card"><div class="job-name">${j.n}</div><div class="job-reason">${j.r}</div>`;
+      if (j.city) jobHtml += `<div class="job-city">${j.city}</div>`;
+      if (j.cityNote) jobHtml += `<div class="job-city">${j.cityNote}</div>`;
+      jobHtml += `</div>`;
+    });
+    jobHtml += `<div class="job-disclaimer">以上为初步推荐，精准岗位推荐请咨询实习僧求职顾问</div></div>`;
+  }
+
+  let analysis = generateAnalysis(r);
+  let recs = generateRecommendations(r);
+
+  let ctaTitle, ctaDesc;
+  if (r.payIntent >= 4) { ctaTitle='想要一份针对你的详细提升方案？'; ctaDesc='实习僧求职顾问可以根据你的诊断结果，帮你梳理从现在到拿offer的完整路径'; }
+  else if (r.payIntent >= 2) { ctaTitle='想进一步了解你的提升空间？'; ctaDesc='实习僧求职顾问可以帮你看看目前的情况，聊聊哪些方向值得重点突破'; }
+  else { ctaTitle='有任何求职疑问都可以聊聊'; ctaDesc='不管是方向选择还是简历面试，实习僧求职顾问都可以帮你参谋一下'; }
+
+  page.innerHTML = `
+    <div class="result-header">
+      <div class="result-badge">诊断完成 · 综合评分 ${r.overall}分</div>
+      <div class="result-level">${r.level}</div>
+      <div class="result-subtitle">${r.levelDesc}</div>
+    </div>
+    <div class="result-body">
+      <div class="card"><div class="card-title">五维竞争力评估</div>${dimsHtml}</div>
+      <div class="card"><div class="card-title">个性化诊断分析</div>${analysis}</div>
+      ${jobHtml}
+      <div class="card"><div class="card-title">你当前最该做的事</div>${recs}</div>
+      <div class="cta-card"><h3>${ctaTitle}</h3><p>${ctaDesc}</p><button class="cta-btn" onclick="showQR()">咨询求职顾问</button></div>
+    </div>`;
+
+  setTimeout(() => { dimOrder.forEach(k => { const el=document.getElementById('dim-'+k); if(el) el.style.width=r.scores[k]+'%'; }); }, 300);
+}
+
+function generateAnalysis(r) {
+  const s = r.scores; let parts = [];
+  if (s.competitiveness >= 70) parts.push('<p class="analysis-text">你的院校背景在求职市场上具有一定优势。但需要注意，好的背景意味着竞争对手同样优秀，经历和准备的差异化才是决胜关键。</p>');
+  else if (s.competitiveness >= 40) parts.push('<p class="analysis-text">你的院校背景处于中等水平，不会成为明显短板。在这种情况下，实习经历的质量和面试表现对最终结果的影响更大。</p>');
+  else parts.push('<p class="analysis-text">你的院校背景在求职中可能遇到一些筛选门槛，但通过高质量的名企实习经历和充分的面试准备，完全可以弥补差距。</p>');
+
+  if (s.preparedness <= 35) parts.push('<div class="highlight-box"><p>你目前最突出的短板是名企相关经历不足。没有相关实习经历的候选人在简历筛选阶段就会被大量淘汰，这是需要最优先解决的问题。</p></div>');
+  else if (s.preparedness <= 60) parts.push('<p class="analysis-text">你已经有了一些经历积累，但在深度或相关度上还可以加强。建议争取一段与目标岗位高度匹配的名企核心经历。</p>');
+
+  if (s.clarity <= 30) parts.push('<p class="analysis-text">方向不清晰是你当前比较大的问题。方向模糊会导致准备分散、经历不聚焦。建议尽快通过行业调研或职业咨询确定1-2个核心方向。</p>');
+
+  if (s.urgency >= 70 && s.initiative <= 40) parts.push('<div class="highlight-box"><p>时间已经比较紧迫，但你的求职准备还处于较早阶段。现在需要高度聚焦，把有限时间投入到最能提升竞争力的环节上。</p></div>');
+  else if (s.urgency <= 40 && s.initiative >= 60) parts.push('<p class="analysis-text">你目前还有比较充裕的准备时间，而且已经开始行动了。建议利用时间优势系统性做好经历积累和能力提升。</p>');
+
+  const tags = r.challengeTags;
+  if (tags.includes('clarity') && tags.includes('experience')) parts.push('<p class="analysis-text">你同时面临方向不清和经历不足的双重挑战。建议先通过短期行业体验验证方向，而不是空想。</p>');
+  else if (tags.includes('interview') && tags.includes('resume')) parts.push('<p class="analysis-text">简历和面试是求职的"最后一公里"，通过系统训练可以在短期内有明显改善。</p>');
+
+  if (parts.length === 0) parts.push('<p class="analysis-text">从整体来看，你的求职准备处于稳步推进中，各维度没有明显致命短板。下一步的关键是精细化提升，特别是面试和简历细节的打磨。</p>');
+  return parts.join('');
+}
+
+function generateRecommendations(r) {
+  const s = r.scores; const tags = r.challengeTags; let recs = [];
+  if (s.preparedness <= 35) recs.push({p:1,t:'尽快补充一段名企相关实习/项目经历',d:'这是当前对求职竞争力提升最大的一件事，没有相关经历简历关都过不了。'});
+  else if (s.clarity <= 30) recs.push({p:1,t:'先确定1-2个明确的目标行业和岗位方向',d:'方向不清会让后续所有准备失焦。可以通过行业调研或咨询来缩小范围。'});
+  else if (s.urgency >= 70 && s.initiative <= 50) recs.push({p:1,t:'立即制定一份倒推式的求职时间表',d:'从目标投递日期倒推，把各环节按周拆解，每周检查进度。'});
+
+  if (tags.includes('resume') || s.initiative <= 40) recs.push({p:2,t:'完成一版高质量的求职简历',d:'简历是求职敲门砖，如果还没有成型简历，这应该是本周就要完成的事。'});
+  if (tags.includes('interview')) recs.push({p:2,t:'进行至少3次模拟面试练习',d:'面试可以通过刻意练习快速提升，找同学互练或寻求专业辅导都有效。'});
+  if (tags.includes('experience') && s.preparedness > 35) recs.push({p:2,t:'争取一段更高含金量的名企实习',d:'你已经有了一些经历，下一步是拿到能写进简历核心位置的高质量经历。'});
+  if (tags.includes('planning')) recs.push({p:2,t:'制定阶段性的求职准备计划',d:'把大目标拆成可执行的小步骤，每周聚焦1-2个重点任务。'});
+  if (tags.includes('info')) recs.push({p:3,t:'建立稳定的求职信息获取渠道',d:'关注目标行业招聘动态，加入高质量求职社群。'});
+  if (s.competitiveness <= 35 && !recs.find(x => x.t.includes('经历'))) recs.push({p:3,t:'用名企经历弥补背景短板',d:'院校背景无法改变，但优质实习经历能大幅拉近差距。'});
+
+  if (recs.length < 2) recs.push({p:3,t:'系统提升面试和表达能力',d:'准备常见面试问题的回答框架，练习用STAR法则描述经历。'});
+  recs = recs.slice(0, 3);
+  return recs.map(x => `<div class="rec-item"><div class="rec-priority p${x.p}">${x.p}</div><div class="rec-content"><h4>${x.t}</h4><p>${x.d}</p></div></div>`).join('');
+}
+
+function showQR() {
+  document.getElementById('qrOverlay').classList.add('show');
+}
+function closeQR(e) {
+  if (!e || e.target.id === 'qrOverlay' || e.target.classList.contains('qr-close')) {
+    document.getElementById('qrOverlay').classList.remove('show');
+  }
+}
+</script>
+</body>
+</html>
